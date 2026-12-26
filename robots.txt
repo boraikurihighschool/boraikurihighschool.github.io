@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://boraikurihighschool.github.io/sitemap.xml
