@@ -31,12 +31,22 @@ body.sub main{display:none}
 <script>
 (function(){
   var APP='https://script.google.com/macros/s/AKfycbxDiGEeW8UcrCT7exDj7wdPlGd8E0LXaFJH6y3oxdmvb7CQDdiyhvua9AykWHwDsp5Z/exec';
-  /* ?page=... থাকলে সেই পেইজ পুরো পর্দায় দেখায় (রেজাল্ট, নম্বর এন্ট্রি) */
-  var sub=/[?&]page=/.test(location.search);
-  if(sub){
-    document.body.className='sub';
-  }
-  document.getElementById('app').src=APP+(sub?location.search:'');
+  /* অফিস ড্যাশবোর্ডের আলাদা অ্যাপ (?app=...)। ঠিকানা গোপন রাখতে এখানে শুধু তার ছাপ (SHA-256) রাখা আছে */
+  var OK=[
+    '9e45075791f307d8393bef04dbe4c6215effd58dd5c02346348c5cab6159d51f'
+  ];
+  /* ?page=... বা ?app=... থাকলে সেই পেইজ পুরো পর্দায় দেখায় */
+  var frame=document.getElementById('app');
+  var m=location.search.match(/[?&]app=([\w-]+)/);
+  var page=/[?&]page=/.test(location.search);
+  function home(){frame.src=APP+(page?location.search:'');}
+  if(m||page)document.body.className='sub';
+  if(!m){home();return;}
+  crypto.subtle.digest('SHA-256',new TextEncoder().encode(m[1])).then(function(buf){
+    var h=Array.from(new Uint8Array(buf),function(x){return('0'+x.toString(16)).slice(-2)}).join('');
+    if(OK.indexOf(h)>=0)frame.src='https://script.google.com/macros/s/'+m[1]+'/exec';
+    else{document.body.className='';home();}
+  });
 })();
 </script>
 </body>
